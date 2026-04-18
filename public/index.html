@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"/>
+  <meta name="theme-color" content="#0A66C2"/>
+  <meta name="apple-mobile-web-app-capable" content="yes"/>
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+  <meta name="apple-mobile-web-app-title" content="LinkUp"/>
+  <link rel="apple-touch-icon" href="/icons/icon-192.svg"/>
+  <title>LinkUp</title>
+  <link rel="manifest" href="/manifest.json"/>
+  <link rel="stylesheet" href="/css/style.css"/>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+</head>
+<body>
+
+<!-- SPLASH -->
+<div id="screen-splash" class="screen active">
+  <div class="splash-inner">
+    <div class="splash-logo">⟡</div>
+    <div class="splash-name">LinkUp</div>
+    <div class="splash-loader"><span></span><span></span><span></span></div>
+  </div>
+</div>
+
+<!-- AUTH -->
+<div id="screen-auth" class="screen">
+  <div class="auth-bg"></div>
+  <div class="auth-container">
+    <div class="auth-logo">
+      <div class="logo-mark">⟡</div>
+      <h1>LinkUp</h1>
+      <p>Connect with experts. Get answers fast.</p>
+    </div>
+    <div class="auth-card">
+      <div class="auth-tabs">
+        <button class="tab-btn active" data-tab="login">Sign In</button>
+        <button class="tab-btn" data-tab="register">Create Account</button>
+      </div>
+      <div id="tab-login" class="tab-panel active">
+        <div class="field">
+          <label>Email address</label>
+          <input type="email" id="login-email" placeholder="you@example.com" autocomplete="email"/>
+        </div>
+        <div class="field">
+          <label>Password</label>
+          <input type="password" id="login-password" placeholder="Enter your password" autocomplete="current-password"/>
+        </div>
+        <button class="btn-primary" onclick="App.login()">Sign In</button>
+      </div>
+      <div id="tab-register" class="tab-panel">
+        <div class="field">
+          <label>Username</label>
+          <input type="text" id="reg-username" placeholder="Choose a username" autocomplete="username"/>
+        </div>
+        <div class="field">
+          <label>Email address</label>
+          <input type="email" id="reg-email" placeholder="you@example.com" autocomplete="email"/>
+        </div>
+        <div class="field">
+          <label>Password</label>
+          <input type="password" id="reg-password" placeholder="Create a password" autocomplete="new-password"/>
+        </div>
+        <button class="btn-primary" onclick="App.register()">Create Account</button>
+      </div>
+      <div id="auth-error" class="error-msg"></div>
+    </div>
+    <p style="text-align:center;font-size:12px;color:var(--text3);margin-top:20px;line-height:1.6;">
+      By continuing, you agree to LinkUp's <a href="#" style="color:var(--accent);text-decoration:none;">Terms of Service</a> and <a href="#" style="color:var(--accent);text-decoration:none;">Privacy Policy</a>.
+    </p>
+  </div>
+</div>
+
+<!-- MAIN APP -->
+<div id="screen-app" class="screen">
+  <header class="topbar">
+    <span class="logo-small">⟡ LinkUp</span>
+    <button class="avatar-btn" onclick="App.showPage('profile',document.querySelector('[data-page=profile]'))">
+      <span id="topbar-initial">?</span>
+    </button>
+  </header>
+
+  <main class="pages">
+
+    <!-- FEED -->
+    <div id="page-feed" class="page active">
+      <div class="page-header">
+        <h2>Discover</h2>
+        <button class="btn-fab" onclick="App.showPostModal()">Post Request</button>
+      </div>
+      <div class="search-bar-wrap">
+        <div class="search-bar">
+          <span class="search-icon">⌕</span>
+          <input type="text" id="feed-search" placeholder="Search requests…" oninput="App.filterFeed()" autocomplete="off"/>
+        </div>
+        <div class="cat-filters">
+          <button class="cat-pill active" data-cat="All" onclick="App.setCat(this)">All</button>
+          <button class="cat-pill" data-cat="Technology" onclick="App.setCat(this)">Technology</button>
+          <button class="cat-pill" data-cat="Health" onclick="App.setCat(this)">Health</button>
+          <button class="cat-pill" data-cat="Legal" onclick="App.setCat(this)">Legal</button>
+          <button class="cat-pill" data-cat="Finance" onclick="App.setCat(this)">Finance</button>
+          <button class="cat-pill" data-cat="Education" onclick="App.setCat(this)">Education</button>
+          <button class="cat-pill" data-cat="Travel" onclick="App.setCat(this)">Travel</button>
+          <button class="cat-pill" data-cat="Other" onclick="App.setCat(this)">Other</button>
+        </div>
+      </div>
+      <div id="feed-list" class="card-list"><div class="loading-state"><div class="spinner"></div></div></div>
+    </div>
+
+    <!-- MY REQUESTS -->
+    <div id="page-mine" class="page">
+      <div class="page-header">
+        <h2>My Requests</h2>
+        <button class="btn-fab" onclick="App.showPostModal()">New Request</button>
+      </div>
+      <div id="mine-list" class="card-list"><div class="loading-state"><div class="spinner"></div></div></div>
+    </div>
+
+    <!-- CHATS -->
+    <div id="page-chats" class="page">
+      <div class="page-header"><h2>Messages</h2></div>
+      <div id="chats-list" class="card-list"><div class="loading-state"><div class="spinner"></div></div></div>
+    </div>
+
+    <!-- PROFILE -->
+    <div id="page-profile" class="page">
+      <div class="page-header"><h2>Profile</h2></div>
+      <div class="profile-container">
+        <div class="profile-hero">
+          <div class="profile-avatar-lg" id="profile-avatar-lg">U</div>
+          <div class="profile-name" id="profile-name">—</div>
+          <div class="profile-email" id="profile-email">—</div>
+        </div>
+        <div class="profile-stats">
+          <div class="stat-box"><div class="stat-num" id="stat-requests">—</div><div class="stat-lbl">Requests</div></div>
+          <div class="stat-box"><div class="stat-num" id="stat-chats">—</div><div class="stat-lbl">Chats</div></div>
+          <div class="stat-box"><div class="stat-num" id="stat-matched">—</div><div class="stat-lbl">Matched</div></div>
+        </div>
+        <div class="profile-section">
+          <h4>About LinkUp</h4>
+          <p class="about-text">Post an info request when you need help from someone with real-world expertise. Browse the feed to offer your knowledge. Once matched, you'll get a private chat to exchange information directly and efficiently.</p>
+        </div>
+        <button class="btn-logout" onclick="App.logout()">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+          Sign Out
+        </button>
+      </div>
+    </div>
+
+  </main>
+
+  <nav class="bottom-nav">
+    <button class="nav-btn active" data-page="feed" onclick="App.showPage('feed',this)">
+      <svg class="nav-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+      <span>Discover</span>
+    </button>
+    <button class="nav-btn" data-page="mine" onclick="App.showPage('mine',this)">
+      <svg class="nav-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg>
+      <span>Mine</span>
+    </button>
+    <button class="nav-btn" data-page="chats" onclick="App.showPage('chats',this)">
+      <svg class="nav-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+      <span>Messages</span>
+      <span id="chat-badge" class="badge hidden">0</span>
+    </button>
+    <button class="nav-btn" data-page="profile" onclick="App.showPage('profile',this)">
+      <svg class="nav-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+      <span>Profile</span>
+    </button>
+  </nav>
+</div>
+
+<!-- CHAT SCREEN -->
+<div id="screen-chat" class="screen">
+  <header class="chat-header">
+    <button class="icon-btn back-btn" onclick="App.closeChat()">
+      <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M19 12H5M12 5l-7 7 7 7"/></svg>
+    </button>
+    <div class="chat-header-avatar" id="chat-header-avatar">U</div>
+    <div class="chat-header-info">
+      <div id="chat-title" class="chat-partner">Chat</div>
+      <div id="chat-topic" class="chat-topic-label"></div>
+    </div>
+    <div class="online-indicator"><div class="chat-status-dot"></div><span>Active</span></div>
+  </header>
+  <div id="messages-container" class="messages-container"></div>
+  <div class="message-input-bar">
+    <input type="text" id="msg-input" placeholder="Type a message…"
+      onkeydown="if(event.key==='Enter')App.sendMessage()" autocomplete="off"/>
+    <button class="send-btn" onclick="App.sendMessage()">
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M22 2L11 13M22 2L15 22l-4-9-9-4 20-7z"/></svg>
+    </button>
+  </div>
+</div>
+
+<!-- MODALS -->
+<div id="modal-post" class="modal-overlay hidden" onclick="App.overlayClose(event,'modal-post')">
+  <div class="modal-card">
+    <div class="modal-handle"></div>
+    <div class="modal-header">
+      <h3>New Request</h3>
+      <button class="icon-btn" onclick="App.hideModal('modal-post')">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M18 6 6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <div class="field">
+      <label>What do you need help with?</label>
+      <input type="text" id="post-title" placeholder="Give your request a clear title"/>
+    </div>
+    <div class="field">
+      <label>Description</label>
+      <textarea id="post-desc" placeholder="Describe what you're looking for in detail — the more specific, the better." rows="4"></textarea>
+    </div>
+    <div class="field">
+      <label>Category</label>
+      <select id="post-category">
+        <option>General</option><option>Technology</option><option>Health</option>
+        <option>Legal</option><option>Finance</option><option>Education</option>
+        <option>Travel</option><option>Other</option>
+      </select>
+    </div>
+    <div class="field">
+      <label>Budget (ETB) <span class="optional">(optional)</span></label>
+      <input type="number" id="post-amount" placeholder="Enter amount in ETB" min="0" step="1"/>
+    </div>
+    <button class="btn-primary" onclick="App.postRequest()">Post Request</button>
+  </div>
+</div>
+
+<div id="modal-apply" class="modal-overlay hidden" onclick="App.overlayClose(event,'modal-apply')">
+  <div class="modal-card">
+    <div class="modal-handle"></div>
+    <div class="modal-header">
+      <h3>Offer Your Expertise</h3>
+      <button class="icon-btn" onclick="App.hideModal('modal-apply')">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M18 6 6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <div id="apply-request-info" class="apply-info"></div>
+    <div class="field">
+      <label>Why are you a good fit? <span class="optional">(optional)</span></label>
+      <textarea id="apply-msg" placeholder="Briefly describe your relevant experience or knowledge…" rows="3"></textarea>
+    </div>
+    <button class="btn-primary" onclick="App.submitApply()">Send Application</button>
+  </div>
+</div>
+
+<div id="modal-apps" class="modal-overlay hidden" onclick="App.overlayClose(event,'modal-apps')">
+  <div class="modal-card">
+    <div class="modal-handle"></div>
+    <div class="modal-header">
+      <h3>Applications</h3>
+      <button class="icon-btn" onclick="App.hideModal('modal-apps')">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M18 6 6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <div id="apps-list"></div>
+  </div>
+</div>
+
+<div id="toast" class="toast hidden"></div>
+
+<script src="/socket.io/socket.io.js"></script>
+<script src="/js/app.js"></script>
+</body>
+</html>
